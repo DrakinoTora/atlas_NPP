@@ -1,0 +1,191 @@
+/* Teks dan angka bagian "Cara kerja sistem" untuk CANDU. Bentuk datanya dijelaskan di js/rinci/kerangka.js. */
+RINCI.candu = [
+  {
+    id: "sds", nama: "SDS-1 dan SDS-2", judul: "Dua sistem padam yang tidak saling mengenal",
+    ringkas: "Tiap sistem punya sensor, logika, dan cara memadamkan sendiri. Masing-masing harus mampu memadamkan reaktor sendirian.",
+    keadaan: [
+      { n: "Siaga", j: "Siaga saat reaktor beroperasi", b: [0], s: [["SDS-1", "kopling berarus, batang di atas"], ["SDS-2", "katup helium tertutup"]],
+        t: "Arus listrik yang menahan kedua sistem tetap siaga. Untuk memadamkan reaktor, arus itu cukup diputus." },
+      { n: "Satu kanal trip", j: "Satu kanal trip: reaktor tetap jalan", x: "d", b: [1], tx: { l1: "1 dari 3 trip" }, s: [["Kanal D", "trip"], ["Batang", "tetap di atas"], ["Daya", "100%"]],
+        t: "Satu pengukur rusak atau sedang diuji hanya membuka satu kanal. Dua kanal lain masih tertutup, jadi arus kopling tetap mengalir. Karena itu tiap kanal bisa diuji rutin tanpa memadamkan reaktor." },
+      { n: "SDS-1 bekerja", j: "Dua kanal trip: batang jatuh", x: "d e lepas", b: [2], g: { batang: "translateY(226px)" }, tx: { l1: "2 dari 3: TRIP" }, s: [["Waktu jatuh", "1,5 s"], ["Batang", "28, kadmium"], ["Reaktivitas", "−80 mk"]],
+        t: "Arus kopling putus, pegas menolak batang pada awal gerakan, lalu gravitasi menyelesaikannya. Batang jatuh ke moderator bertekanan rendah, di sela kanal, bukan ke dalam air bertekanan tinggi." },
+      { n: "SDS-2 bekerja", j: "SDS-2: racun disemburkan", x: "g h racun", b: [3], g: { gd: "scaleY(.08)" }, tx: { l2: "2 dari 3: TRIP" }, s: [["Waktu injeksi", "±2 s"], ["Racun", "gadolinium nitrat, 8.000 ppm"], ["Reaktivitas", "lebih dari −300 mk"]],
+        t: "Katup cepat membuka dan helium mendorong larutan lewat enam pipa berlubang. Bola apung menutup dasar tangki setelah larutan habis, supaya helium tidak ikut masuk ke calandria." },
+      { n: "Listrik hilang", j: "Listrik kendali hilang", x: "d e f g h j lepas racun", b: [4], g: { batang: "translateY(226px)", gd: "scaleY(.08)" }, tx: { l1: "3 dari 3: TRIP", l2: "3 dari 3: TRIP" }, s: [["Kopling", "terlepas"], ["Katup helium", "terbuka oleh pegas"], ["Hasil", "reaktor padam"]],
+        t: "Tanpa arus, kedua sistem bergerak ke posisi padam. Kegagalan daya selalu berakhir aman." },
+    ],
+    bagian: [
+      ["logic1", "Logika SDS-1", "Tiga kanal D, E, F. Minimal satu pengukur per parameter di tiap kanal. Memantau antara lain daya neutron tinggi, laju log, tekanan primer, dan aliran."],
+      ["logic2", "Logika SDS-2", "Tiga kanal G, H, J dengan pengukur dan relai sendiri. Batas laju log dibuat 15%/s, lebih longgar daripada 10%/s milik SDS-1, sehingga SDS-1 biasanya bekerja lebih dulu."],
+      ["det", "Detektor dalam teras", "SDS-1 memakai 34 detektor platina tegak, SDS-2 memakai 23 detektor mendatar. Batasnya sekitar 122% daya penuh."],
+      ["clutch", "Kopling elektromagnetik", "Menahan gulungan kabel batang. Hilang arus berarti lepas."],
+      ["rod", "Batang padam", "28 tabung kadmium berlapis baja. Analisis keselamatan menganggap dua batang terkuat tidak jatuh."],
+      ["he", "Tangki helium", "Disimpan di atas 8 MPa. Satu-satunya energi yang dibutuhkan SDS-2."],
+      ["valve", "Katup cepat", "Ditahan tertutup oleh sinyal, dibuka pegas."],
+      ["tank", "Tangki racun", "Enam tangki, satu per pipa injeksi. Analisis menganggap satu jalur gagal."],
+      ["noz", "Pipa injeksi", "Mendatar, menembus calandria dari samping. Racun keluar sebagai semburan kerucut."],
+      ["cal", "Calandria", "Karena moderator bertekanan rendah, batang dan racun tidak perlu melawan tekanan pendingin."],
+    ],
+    tabel: ["Logika dua dari tiga", [["0 merah", "siaga"], ["1 merah", "alarm saja; uji rutin"], ["D+E / E+F / D+F", "SDS-1: 28 batang jatuh"], ["G+H / H+J / G+J", "SDS-2: gadolinium masuk"], ["Listrik hilang", "keduanya bekerja"]]],
+    mengapa: [
+      "<strong>Mengapa perlu dua sistem cepat?</strong> Koefisien void CANDU positif. Saat pipa besar putus, daya naik lebih dulu, jadi reaktor harus padam dalam ±2 detik. Dua sistem independen membuat kegagalan keduanya bersamaan sangat kecil kemungkinannya.",
+      "<strong>Mengapa arahnya dibuat berbeda?</strong> Batang turun dari atas, racun masuk dari samping. Satu kerusakan mekanik tidak akan menghalangi keduanya.",
+      "<strong>Apa kerugian SDS-2?</strong> Moderator harus dibersihkan dengan penukar ion sekitar 24 jam. Selama itu xenon menumpuk dan reaktor tidak bisa segera dihidupkan.",
+    ],
+    sumber: 'Sumber: J. Koclas, <a href="https://ww.nuceng.ca/canteach-rev2/library/20044313.pdf">Reactor Control and Simulation bab 12</a>; slide RPDN 2026 “CANDU”; <a href="https://canteach.candu.org/content%20library/candu6_technicalsummary-s.pdf">CANDU 6 Technical Summary</a>.',
+  },
+  {
+    id: "eccs", nama: "ECCS", judul: "ECCS tiga tahap: gas, gravitasi, lalu pompa", urut: true,
+    ringkas: "Tahap pertama didorong gas, tahap kedua mengambil air dari puncak gedung, tahap ketiga memutar kembali air yang tumpah.",
+    keadaan: [
+      { n: "Normal", j: "Siaga", b: [], s: [["Tangki ECC", "air ringan, didorong gas"], ["Dua loop", "saling terhubung"]], t: "Pendingin primer terbagi dalam dua loop. Tiap loop melayani separuh kanal, jadi satu pipa putus hanya mengosongkan separuh teras." },
+      { n: "Sinyal LOCA", j: "Tekanan 5,5 MPa: sinyal LOCA", x: "brk iso dingin", b: [0], tx: { p: "5,5 MPa" }, s: [["Dua loop", "dipisahkan"], ["Katup uap SG", "dibuka"], ["Reaktor", "sudah padam oleh SDS"]], t: "Katup antara dua loop menutup sehingga loop utuh tetap terisi. Katup pengaman uap utama (MSSV) dibuka untuk mendinginkan generator uap dengan cepat, supaya tekanan primer ikut turun." },
+      { n: "Tekanan tinggi", j: "Tahap 1: tekanan tinggi", x: "brk iso dingin hp", b: [1], g: { hpt: "scaleY(.35)", sump: "scaleY(.3)" }, tx: { p: "< 4,14 MPa" }, s: [["Pendorong", "gas, tanpa pompa"], ["Mulai", "±10 s untuk pipa terbesar"], ["Lama", "minimal 2,5 menit"]], t: "Begitu tekanan loop turun di bawah 4,14 MPa, gas mendorong air dari tangki ke semua header loop yang bocor. Air masuk dari kedua ujung kanal karena arah aliran di kanal bisa berubah-ubah." },
+      { n: "Tekanan menengah", j: "Tahap 2: air dari tangki dousing", x: "brk iso dingin mp", b: [2], g: { hpt: "scaleY(.06)", dous: "scaleY(.45)", sump: "scaleY(.7)" }, tx: { p: "±1 MPa" }, s: [["Sumber", "tangki dousing"], ["Pompa ECC", "2 × 100%"], ["Lama", "minimal 13 menit"]], t: "Tangki tekanan tinggi menutup sendiri saat hampir kosong, supaya gas tidak masuk ke primer. Pompa ECC mengambil air dari puncak gedung." },
+      { n: "Tekanan rendah", j: "Tahap 3: resirkulasi dari lantai", x: "brk iso dingin lp", b: [3], g: { hpt: "scaleY(.06)", dous: "scaleY(.06)", sump: "none" }, tx: { p: "rendah" }, s: [["Sumber", "campuran D₂O dan H₂O di lantai"], ["Suhu", "±66 → 49 °C"], ["Lama", "berbulan-bulan bila perlu"]], t: "Air yang tumpah dihisap, didinginkan penukar panas, dan dikembalikan ke header. Inilah pendinginan jangka panjang." },
+      { n: "ECCS gagal", j: "Bila ECCS gagal: moderator", x: "brk iso dingin modr", b: [4], g: { sump: "scaleY(.3)" }, tx: { p: "rendah" }, s: [["Penyerap panas", "moderator"], ["Bahan bakar", "rusak, tidak meleleh"], ["Rincian", "lihat “Moderator cadangan”"]], t: "Panas peluruhan merambat keluar dari kanal ke moderator dingin di sekelilingnya. Moderator punya pompa dan penukar panas sendiri." },
+    ],
+    bagian: [
+      ["gas", "Tangki gas", "Sumber energi tahap pertama. Tidak memerlukan listrik selain untuk membuka katup."],
+      ["hpt", "Tangki air ECC", "Air ringan. Setelah masuk, D₂O primer tercampur dan harus diolah ulang, jadi pemicunya tidak boleh salah."],
+      ["dous", "Tangki dousing", "Berada di puncak gedung. Sebagian airnya untuk semprotan pengungkung, sebagian dicadangkan untuk ECCS."],
+      ["pump", "Pompa ECC", "Dua pompa, masing-masing mampu memenuhi seluruh kebutuhan. Punya catu daya cadangan dan catu daya darurat."],
+      ["hx", "Penukar panas ECC", "Membuang panas peluruhan pada tahap ketiga."],
+      ["sump", "Lantai gedung reaktor", "Menampung semua air yang tumpah."],
+      ["bad", "Loop yang bocor", "Semua header loop ini menerima injeksi."],
+      ["ok", "Loop utuh", "Tetap bersirkulasi alami ke generator uap. Kehilangan airnya kurang dari 20%."],
+      ["sg", "Generator uap dan MSSV", "Untuk kebocoran kecil, generator uap masih menjadi pembuang panas utama."],
+      ["rb", "Pengungkung", "Menahan uap dan air yang keluar."],
+    ],
+    tabel: ["Tiga tahap", [["5,5 MPa", "sinyal LOCA, loop dipisahkan"], ["4,14 MPa", "tahap 1: tangki bergas, ≥2,5 menit"], ["±1 MPa", "tahap 2: tangki dousing, ≥13 menit"], ["Dousing habis", "tahap 3: resirkulasi, ±49 °C"], ["ECCS gagal", "moderator menyerap panas"]]],
+    mengapa: [
+      "<strong>Mengapa generator uap ikut didinginkan?</strong> Bila generator uap tetap panas, tekanannya menahan tekanan primer di atas batas injeksi. Membuang uapnya menarik tekanan primer turun lebih cepat.",
+      "<strong>Apa bedanya dengan PWR?</strong> PWR memakai air borat agar teras tetap padam. CANDU memakai air biasa, karena H₂O menyerap neutron dan teras CANDU menjadi jauh dari kritis bila D₂O digantikan H₂O.",
+    ],
+    sumber: 'Sumber: <a href="https://canteach.candu.org/content%20library/candu6_technicalsummary-s.pdf">CANDU 6 Technical Summary, AECL 2005</a>. Gambar menyederhanakan 380 kanal menjadi satu per loop. “Berbulan-bulan” adalah pengetahuan umum.',
+  },
+  {
+    id: "lzc", nama: "Zona cair", judul: "Kendali zona cair: mengatur daya dengan air biasa",
+    ringkas: "Empat belas kompartemen di dalam teras diisi air ringan. Di CANDU, H₂O adalah penyerap neutron, jadi permukaan air yang naik menurunkan daya di zona itu.",
+    keadaan: [
+      { n: "Setimbang", j: "Daya tepat di titik atur", v: 0, b: [0], s: [["Katup masuk", "sama dengan aliran keluar"], ["Level", "tetap, ±45%"], ["Semua zona", "sama"]], t: "Air selalu mengalir keluar dengan laju tetap. Bila katup masuk memberi laju yang sama, permukaan diam. Bukaan katup pada keadaan ini disebut bias." },
+      { n: "Daya terlalu tinggi", j: "Kendali global: semua zona naik", v: 1, b: [1], x: "naik", g: { besar: "scaleY(.65)", z1: "scaleY(.65)", z2: "scaleY(.65)", z3: "scaleY(.65)", z4: "scaleY(.65)", z5: "scaleY(.65)", z6: "scaleY(.65)", z7: "scaleY(.65)" }, tx: { lv: "65%", kin: "dibuka", daya: "sedikit di atas 100% ↓" }, s: [["Periode kendali", "0,5 s"], ["Perubahan", "sama untuk 14 zona"], ["Efek", "reaktivitas negatif"]], t: "Komputer membandingkan daya terukur dan daya yang diminta tiap setengah detik. Semua katup dibuka sedikit lebih lebar dengan selisih yang sama." },
+      { n: "Daya terlalu rendah", j: "Kendali global: semua zona turun", v: -1, b: [1], x: "turun", g: { besar: "scaleY(.28)", z1: "scaleY(.28)", z2: "scaleY(.28)", z3: "scaleY(.28)", z4: "scaleY(.28)", z5: "scaleY(.28)", z6: "scaleY(.28)", z7: "scaleY(.28)" }, tx: { lv: "28%", kin: "ditutup", daya: "sedikit di bawah 100% ↑" }, s: [["Katup masuk", "menutup"], ["Level turun", "karena aliran keluar tetap"], ["Efek", "reaktivitas positif"]], t: "Tidak ada pompa pengosong khusus. Cukup katup masuk yang ditutup, dan aliran keluar menguras kompartemen." },
+      { n: "Daya miring", j: "Kendali ruang: zona 1 terlalu panas", x: "naik tilt", b: [2], g: { besar: "scaleY(.7)", z1: "scaleY(.7)", z2: "scaleY(.5)", z3: "scaleY(.48)", z4: "scaleY(.42)", z5: "scaleY(.42)", z6: "scaleY(.36)", z7: "scaleY(.36)" }, tx: { lv: "70%", kin: "dibuka di zona 1", daya: "total tetap 100%" }, s: [["Periode kendali", "2 s"], ["Penyebab khas", "kanal baru diisi ulang"], ["Yang diubah", "selisih antarzona"]], t: "Bahan bakar segar menaikkan daya di dekat zona 1. Hanya zona itu yang diisi lebih banyak, sementara zona jauh dikurangi sehingga daya total tidak berubah." },
+      { n: "Setelah trip", j: "Setelah reaktor padam", x: "naik", b: [3], g: { besar: "scaleY(.95)", z1: "scaleY(.95)", z2: "scaleY(.95)", z3: "scaleY(.95)", z4: "scaleY(.95)", z5: "scaleY(.95)", z6: "scaleY(.95)", z7: "scaleY(.95)" }, tx: { lv: "95%", kin: "dibuka tetap", daya: "peluruhan" }, s: [["Pemicu", "stepback, SDS-1, atau SDS-2"], ["Level", "naik pelan ke 95%"], ["Tujuan", "menambah margin padam"]], t: "Program kendali mengabaikan rumus biasa dan memberi bukaan tetap, sehingga semua kompartemen terisi hampir penuh." },
+    ],
+    bagian: [
+      ["in", "Katup masuk", "Satu-satunya yang diatur. Satu katup per kompartemen."],
+      ["out", "Aliran keluar", "Dijaga tetap, jadi level hanya bergantung pada katup masuk."],
+      ["air", "Air ringan", "Menyerap neutron jauh lebih kuat daripada D₂O di sekitarnya."],
+      ["he", "Selimut helium", "Mengisi ruang di atas air. Udara tidak dipakai karena akan teraktivasi dan mempercepat korosi."],
+      ["bub", "Pengukur level", "Helium digelembungkan dari dasar. Tekanan yang dibutuhkan menunjukkan tinggi air."],
+      ["loop", "Sirkuit air", "Airnya bersirkulasi terus lewat tangki, pompa, dan penukar panas di luar teras."],
+      ["zona", "Zona teras", "Enam tabung tegak memuat 14 kompartemen: tujuh di tiap ujung teras."],
+      ["core", "Teras", "Diameternya besar dibanding jarak jelajah neutron, jadi satu sisi bisa menyimpang dari sisi lain. Itulah mengapa kendali ruang diperlukan."],
+    ],
+    tabel: ["Siapa mengatur apa", [["Bias", "masuk = keluar, level tetap"], ["Global, 0,5 s", "14 zona bergerak bersama"], ["Ruang, 2 s", "zona berbeda-beda"], ["Trip", "semua menuju 95%"], ["< 20% atau > 70%", "di luar rentang kerja ideal"]]],
+    mengapa: [
+      "<strong>Seberapa kuat sistem ini?</strong> Dari kosong sampai penuh sekitar 5–7 mk. Kecil, tetapi cukup karena isi ulang saat beroperasi membuat reaktivitas lebih selalu kecil.",
+      "<strong>Apa yang terjadi bila level sudah di batas?</strong> Di bawah ±20% batang adjuster ditarik untuk memberi reaktivitas positif. Di atas ±70% penyerap mekanik diturunkan.",
+      "<strong>Berapa cepat?</strong> Kompartemen panjang butuh sekitar 60 detik untuk terisi penuh, kompartemen pendek 36 detik.",
+    ],
+    sumber: 'Sumber: J. Koclas, <a href="https://ww.nuceng.ca/canteach-rev2/library/20044306.pdf">Reactor Control and Simulation bab 5</a>; slide RPDN 2026 “CANDU” (slide: −7 mk, Koclas: ±5 mk). Nomor zona dan level di gambar hanya contoh.',
+  },
+  {
+    id: "fm", nama: "Mesin pengisi", judul: "Isi ulang tanpa memadamkan reaktor", urut: true,
+    ringkas: "Dua mesin menjepit kedua ujung satu kanal dan menjadi bagian sementara dari sistem bertekanan 10 MPa.",
+    keadaan: [
+      { n: "Mendekat", j: "Mesin menuju kanal", b: [0], g: { fmL: "translateX(-10px)", fmR: "translateX(10px)" }, s: [["Mesin pengisi", "membawa 8 bundel baru"], ["Kanal per minggu", "±10–14"]], t: "Komputer memilih kanal dari perhitungan bahan bakar. Mesin yang memuat bundel baru ditempatkan di ujung masuknya pendingin." },
+      { n: "Jepit", j: "Menjepit dan uji bocor", x: "tekan", b: [1], g: { fmL: "translateX(8px)", fmR: "translateX(-8px)" }, s: [["Tekanan mesin", "disamakan, ±10 MPa"], ["Air di mesin", "D₂O"]], t: "Kepala mesin mengunci ke ujung kanal, diisi D₂O, dan dinaikkan tekanannya sampai sama dengan kanal. Sambungan diuji bocor sebelum apa pun dibuka." },
+      { n: "Buka sumbat", j: "Sumbat penutup dilepas", b: [2], g: { fmL: "translateX(8px)", fmR: "translateX(-8px)", clL: "translateX(-70px)", clR: "translateX(70px)" }, s: [["Sumbat disimpan di", "magasin mesin"], ["Beda tekanan", "nol"]], t: "Karena tekanan sudah sama, sumbat bisa ditarik tanpa terlempar. Magasin berputar untuk menyimpannya." },
+      { n: "Buka perisai", j: "Sumbat perisai dilepas", b: [3], g: { fmL: "translateX(8px)", fmR: "translateX(-8px)", clL: "translateX(-70px)", clR: "translateX(70px)", shL: "translateX(-120px)", shR: "translateX(120px)" }, s: [["Fungsi sumbat", "menahan radiasi dan bundel"], ["Kanal", "kini terbuka ke dua mesin"]], t: "Sumbat perisai menahan radiasi dari ujung kanal dan menjaga posisi untaian bundel." },
+      { n: "Dorong 2", j: "Dua bundel pertama masuk", b: [4], g: { fmL: "translateX(8px)", fmR: "translateX(-8px)", clL: "translateX(-70px)", clR: "translateX(70px)", shL: "translateX(-120px)", shR: "translateX(120px)", baru2: "translateX(175px)", lama: "translateX(50px)", bekas6: "translateX(50px)", bekas2: "translateX(170px)", ram: "translateX(205px)" }, tx: { mL: "6 baru", mR: "2 bekas" }, s: [["Didorong", "sepasang demi sepasang"], ["Pendingin", "tetap mengalir"]], t: "Batang pendorong memasukkan bundel dua-dua. Seluruh untaian bergeser dan dua bundel di ujung lain masuk ke mesin penerima." },
+      { n: "8 bundel", j: "Delapan bundel selesai", b: [5], g: { fmL: "translateX(8px)", fmR: "translateX(-8px)", clL: "translateX(-70px)", clR: "translateX(70px)", shL: "translateX(-120px)", shR: "translateX(120px)", baru2: "translateX(325px)", baru6: "translateX(325px)", lama: "translateX(200px)", bekas6: "translateX(330px)", bekas2: "translateX(170px)", ram: "translateX(205px)" }, tx: { mL: "kosong", mR: "8 bekas" }, s: [["Tertinggal di kanal", "4 bundel lama"], ["Posisinya", "pindah ke ujung keluar"]], t: "Empat bundel yang tadinya di ujung masuk kini di ujung keluar. Bundel itu belum habis terbakar dan akan menjalani satu siklus lagi." },
+      { n: "Tutup", j: "Sumbat dipasang dan diuji", x: "tekan", b: [6], g: { fmL: "translateX(8px)", fmR: "translateX(-8px)", baru2: "translateX(325px)", baru6: "translateX(325px)", lama: "translateX(200px)", bekas6: "translateX(330px)", bekas2: "translateX(170px)" }, tx: { mL: "kosong", mR: "8 bekas" }, s: [["Urutan", "perisai, lalu penutup"], ["Sumbat penutup", "diuji bocor"]], t: "Urutan dibalik. Mesin baru boleh melepas setelah sumbat penutup terbukti rapat." },
+      { n: "Lepas", j: "Mesin pergi", b: [7], g: { fmL: "translateX(-10px)", fmR: "translateX(10px)", baru2: "translateX(325px)", baru6: "translateX(325px)", lama: "translateX(200px)", bekas6: "translateX(330px)", bekas2: "translateX(170px)" }, tx: { mL: "kosong", mR: "8 bekas" }, s: [["Bundel bekas", "ke kolam penyimpanan"], ["Daya sekitar kanal", "naik, diimbangi zona cair"]], t: "Mesin penerima menurunkan bundel bekas ke kolam lewat port khusus. Bundel dipindahkan di bawah air karena sangat radioaktif." },
+    ],
+    bagian: [
+      ["fm", "Kepala mesin", "Bejana bertekanan bergerak dengan magasin berputar untuk bundel dan sumbat. Berat dan berperisai."],
+      ["ef", "Ujung kanal (end fitting)", "Tempat mesin menjepit. Pipa feeder juga tersambung di sini."],
+      ["plug", "Sumbat penutup", "Batas tekanan kanal selama operasi normal."], ["shield", "Sumbat perisai", "Menahan radiasi dan menjadi sandaran untaian bundel."],
+      ["fuel", "Bundel", "12 per kanal, masing-masing ±50 cm. Skema geser 8 bundel mengganti dua pertiga isi kanal."],
+      ["ram", "Batang pendorong", "Mendorong untaian dari dalam kepala mesin."], ["flow", "Arah pendingin", "Arah aliran berlawanan di kanal yang bertetangga, jadi arah isi ulangnya juga bergantian."],
+      ["cal", "Calandria", "Kanal lain tetap bekerja seperti biasa."],
+    ],
+    tabel: ["Urutan kerja", [["1", "mendekat ke kanal"], ["2", "jepit, samakan tekanan, uji bocor"], ["3", "lepas sumbat penutup"], ["4", "lepas sumbat perisai"], ["5", "dorong 2 bundel"], ["6", "ulang sampai 8 bundel"], ["7", "pasang sumbat, uji bocor"], ["8", "lepas, kirim bundel bekas"]]],
+    mengapa: [
+      "<strong>Mengapa harus saat beroperasi?</strong> Uranium alam hanya punya sedikit reaktivitas lebih. Tanpa isi ulang, reaktor hanya bisa bertahan beberapa minggu dengan menarik batang adjuster.",
+      "<strong>Apa yang terjadi bila mesin macet saat terpasang?</strong> Mesin adalah bagian dari batas tekanan primer. Kebocoran di sana diperlakukan sebagai LOCA kecil, jadi pengunciannya dibuat berlapis.",
+    ],
+    sumber: 'Sumber: <a href="https://unene.ca/essentialcandu/pdf/20%20-%20Fuel%20Handling%20and%20Storage.pdf">The Essential CANDU bab 20</a> dan <a href="http://www.nuceng.ca/canteach-vba/library/20054405.pdf">sistem bahan bakar Qinshan</a>, dibaca lewat ringkasan pencarian; CANDU 6 Technical Summary. Rincian seperti snout plug dan guide sleeve tidak digambar.',
+  },
+  {
+    id: "pic", nama: "Tekanan dan inventaris", judul: "Kendali tekanan: pressurizer, lalu feed dan bleed",
+    ringkas: "Saat berdaya, pressurizer menjaga tekanan. Saat dingin, pressurizer dipisahkan dan tekanan diatur dengan menambah atau mengeluarkan air.",
+    keadaan: [
+      { n: "Daya penuh", j: "Daya penuh: pressurizer mengatur", b: [0], s: [["Tekanan header keluar", "±10 MPa"], ["Feed dan bleed", "hampir nol"], ["Level pressurizer", "tinggi"]], t: "Uap D₂O di pressurizer menjadi bantalan. Pada CANDU 6 pemurnian punya jalur sendiri, jadi feed dan bleed hampir tidak bekerja dalam keadaan tunak." },
+      { n: "Tekanan naik", j: "Tekanan naik: uap dibuang", x: "masuk uap", b: [1], g: { lev: "scaleY(1.15)", deg: "scaleY(1.25)" }, tx: { p: "naik ↑" }, s: [["Menurunkan tekanan", "katup bleed uap"], ["Semprotan", "tidak dipakai"], ["Uap ke", "kondensor degasser"]], t: "Pendingin memuai masuk ke pressurizer dan memampatkan uap. Berbeda dengan PWR yang menyemprot, CANDU membuang sebagian uap lewat katup bleed." },
+      { n: "Tekanan turun", j: "Tekanan turun: pemanas menyala", x: "keluar panas", b: [2], g: { lev: "scaleY(.82)" }, tx: { p: "turun ↓" }, s: [["Menaikkan tekanan", "pemanas listrik"], ["Respons pertama", "air jenuh mendidih sendiri"]], t: "Pendingin menyusut dan air pressurizer keluar. Sebagian langsung mendidih, lalu pemanas mengembalikan tekanan." },
+      { n: "Level salah", j: "Isi diperbaiki: feed dan bleed", x: "feed bleed", b: [3], g: { tank: "scaleY(.9)" }, s: [["Level terlalu rendah", "feed membuka"], ["Level terlalu tinggi", "bleed membuka"], ["Yang diatur", "jumlah air, bukan tekanan"]], t: "Setelah tekanan ditangani pressurizer, jumlah air dirapikan oleh pompa umpan dan katup bleed. Untuk perubahan daya 50–100% sekitar 5–10 ton pendingin keluar-masuk pressurizer." },
+      { n: "Mode padat", j: "Reaktor dingin: pressurizer dipisahkan", x: "isol feed bleed", b: [4], g: { tank: "scaleY(1.2)" }, tx: { p: "terpisah" }, s: [["Pengatur tekanan", "katup feed dan bleed"], ["Pemuaian saat pemanasan", "sampai 60 m³"], ["Ditampung di", "tangki D₂O"]], t: "Volume yang berubah saat pemanasan atau pendinginan terlalu besar untuk pressurizer. Tanpa ruang uap, sedikit perubahan isi langsung mengubah tekanan, jadi katup harus bekerja terus." },
+      { n: "Tekanan lebih", j: "Katup pelepas cairan membuka", x: "masuk lrv uap", b: [5], g: { lev: "scaleY(1.25)", deg: "scaleY(1.6)" }, tx: { p: "terlalu tinggi" }, s: [["LRV", "membuka dari header keluar"], ["Dibuang ke", "kondensor degasser"], ["Contoh penyebab", "katup feed macet terbuka"]], t: "Katup pelepas cairan (LRV) membuang pendingin langsung dari header. D₂O mahal dan mengandung tritium, jadi dibuang ke bejana tertutup, bukan ke gedung." },
+    ],
+    bagian: [
+      ["prz", "Pressurizer", "Tersambung ke header keluar. Airnya jenuh dan lebih panas daripada pendingin di header."],
+      ["heat", "Pemanas", "Menguapkan D₂O untuk menaikkan tekanan."], ["sb", "Katup bleed uap", "Membuang uap untuk menurunkan tekanan."],
+      ["iso", "Katup isolasi", "Memisahkan pressurizer saat reaktor dingin atau berdaya rendah."],
+      ["deg", "Kondensor degasser", "Mengembunkan uap dan cairan yang dibuang, sekaligus melepaskan gas terlarut. Pada CANDU lain disebut bleed condenser."],
+      ["bleed", "Katup bleed", "Mengeluarkan cairan dari sistem primer."], ["feed", "Pompa dan katup umpan", "Memasukkan D₂O dari tangki. Pompa ini juga memasok air segel pompa primer."],
+      ["lrv", "Katup pelepas cairan", "Proteksi tekanan lebih sistem primer."], ["cool", "Pendingin bleed", "Menurunkan suhu di bawah 60 °C agar segel pompa dan resin tidak rusak."],
+      ["tank", "Tangki D₂O", "Menampung pemuaian dan menyimpan cadangan. Letaknya tinggi agar pompa umpan tidak kavitasi."], ["hts", "Sistem primer", "Dua loop dengan empat header keluar dan empat header masuk."],
+    ],
+    tabel: ["Siapa bekerja kapan", [["Tunak", "bantalan uap saja"], ["Tekanan ↑", "bleed uap"], ["Tekanan ↓", "pemanas"], ["Level salah", "feed atau bleed"], ["Dingin", "pressurizer dipisah, feed dan bleed"], ["Tekanan lebih", "LRV"]]],
+    mengapa: [
+      "<strong>Mengapa tekanan diukur di header keluar?</strong> Di sanalah pendingin paling panas. Pada CANDU 6 pendidihan kecil di ujung kanal diizinkan, jadi titik itulah yang paling dekat dengan batasnya.",
+      "<strong>Apakah semua CANDU punya pressurizer?</strong> Tidak. Sebagian unit lama mengatur tekanan hanya dengan feed dan bleed, dan menjaga suhu rata-rata pendingin hampir tetap agar volumenya tidak banyak berubah.",
+    ],
+    sumber: 'Sumber: <a href="https://ww.nuceng.ca/canteach-rev2/library/20040715.pdf">CANDU Fundamentals bab 15</a>; CANDU 6 Technical Summary. Buku pertama menjelaskan CANDU umum, jadi sebagian angka (5–10 ton, 60 m³) untuk unit yang lebih besar.',
+  },
+  {
+    id: "mod", nama: "Moderator cadangan", judul: "Moderator sebagai penyerap panas terakhir", urut: true,
+    ringkas: "Tiap kanal direndam D₂O dingin. Bila pendingin dan ECCS sama-sama hilang, panas masih punya jalan keluar ke samping.",
+    keadaan: [
+      { n: "Normal", j: "Operasi normal", b: [0], s: [["Panas ke pendingin", "±95%"], ["Panas ke moderator", "±5%"], ["Celah CO₂", "isolator"]], t: "Pendingin membawa hampir semua panas. Gas CO₂ menahan panas agar tidak bocor ke moderator, yang tetap dingin." },
+      { n: "Kanal kosong", j: "Kanal kehilangan pendingin", x: "kosong pijar", b: [1], tx: { tf: "naik cepat", ke: "hampir tidak ada" }, s: [["Pendingin", "hilang, ECCS gagal"], ["Perpindahan panas", "radiasi dan uap"]], t: "Reaktor sudah padam, tetapi panas peluruhan tetap ada. Bahan bakar memanas dan memancarkan panas ke pipa tekan." },
+      { n: "Pipa tekan melebar", j: "Pipa tekan melunak dan melebar", x: "kosong pijar merah", b: [2], g: { pt: "scale(1.2)" }, tx: { tf: "sangat panas", ke: "pipa calandria" }, s: [["Pipa tekan", "melebar atau melengkung"], ["Celah CO₂", "tertutup"]], t: "Pipa tekan yang panas mengembang bila masih bertekanan, atau melengkung bila tekanannya rendah, sampai menyentuh pipa calandria. Celah isolator hilang." },
+      { n: "Panas ke moderator", j: "Panas mengalir ke moderator", x: "kosong merah radiasi", b: [3], g: { pt: "scale(1.2)" }, tx: { tf: "stabil, di bawah leleh UO₂", ke: "moderator", tm: "naik sedikit" }, s: [["Jarak pusat bundel ke moderator", "±50 mm"], ["Dibuang lewat", "penukar panas moderator"], ["Kanal", "rusak tetapi utuh"]], t: "Kontak logam menjadi jalur panas yang baik. Selama pipa calandria tetap basah, kanal bertahan dan UO₂ tidak meleleh, walaupun kelongsong rusak." },
+      { n: "Moderator tak didinginkan", j: "Bila moderator tidak didinginkan", x: "kosong merah radiasi didih modmati pijar", b: [4], g: { pt: "scale(1.2)" }, tx: { tf: "naik lagi", ke: "moderator mendidih", tm: "±100 °C, mendidih" }, s: [["Moderator", "mendidih dan menguap"], ["Cadangan berikut", "air ruang calandria"], ["Waktu", "berjam-jam"]], t: "Ini terjadi saat listrik padam total. Moderator habis perlahan dan kanal teratas tersingkap lebih dulu. Masih ada air ringan di ruang calandria sebagai lapis terakhir." },
+    ],
+    bagian: [
+      ["fuel", "Bundel 37 elemen", "Setelah reaktor padam masih menghasilkan panas peluruhan, beberapa persen dari daya penuh pada menit-menit pertama."],
+      ["d2o", "Pendingin D₂O", "±10 MPa, 266 → 310 °C."], ["pt", "Pipa tekan", "Zr-2,5%Nb. Menahan tekanan pendingin dan bersuhu hampir sama dengannya."],
+      ["co2", "Celah CO₂", "Isolator sekaligus alat deteksi: uap air di gas ini menandakan pipa tekan bocor."],
+      ["ct", "Pipa calandria", "Bersuhu hampir sama dengan moderator. Menjadi penghalang tekanan kedua saat kanal memanas."],
+      ["mod", "Moderator", "Lebih dari 200 ton D₂O bertekanan rendah."], ["circ", "Pompa moderator", "Terpisah sama sekali dari sistem primer."], ["hx", "Penukar panas moderator", "Dalam operasi normal membuang ±5% energi fisi, jadi kapasitasnya jauh di atas panas peluruhan setelah beberapa saat."],
+    ],
+    tabel: ["Jalur panas", [["Normal", "bahan bakar → D₂O → generator uap"], ["Kanal kosong", "bahan bakar → pipa tekan (radiasi)"], ["Pipa melebar", "pipa tekan menyentuh pipa calandria"], ["Bertahan", "→ moderator → penukar panas"], ["Listrik padam", "moderator mendidih perlahan"]]],
+    mengapa: [
+      "<strong>Mengapa LWR tidak punya lapisan ini?</strong> Di PWR dan BWR moderator dan pendingin adalah air yang sama. Bila hilang, keduanya hilang bersamaan.",
+      "<strong>Apakah berarti CANDU tidak bisa meleleh?</strong> Bisa, bila pendinginan moderator juga hilang lama. Keuntungannya adalah waktu: prosesnya berlangsung berjam-jam, bukan puluhan menit.",
+    ],
+    sumber: 'Sumber: <a href="https://canteach.candu.org/content%20library/candu6_technicalsummary-s.pdf">CANDU 6 Technical Summary</a> (jarak 50 mm, perpindahan panas ke moderator); <a href="https://koreascience.kr/article/JAKO201334064306057.pdf">Nitheanandan & Brown 2013</a>. Suhu moderator ±70 °C, massanya, dan perilaku pipa tekan adalah pengetahuan umum.',
+  },
+];
+
+GESER["candu/lzc"] = {
+  label: "Selisih daya terhadap permintaan", min: -1.5, max: 1.5, step: 0.1, tulis: (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + koma(Math.abs(v)) + "%",
+  hitung(e) {
+    /* model sederhana: level akhir berbanding lurus dengan selisih daya */
+    const lv = Math.min(0.95, Math.max(0.08, 0.45 + e * 0.22)), z = `scaleY(${lv.toFixed(2)})`, g = { besar: z };
+    for (let i = 1; i <= 7; i++) g[`z${i}`] = z;
+    const luar = lv < 0.2 ? "Level di bawah 20%: batang adjuster mulai ditarik." : lv > 0.7 ? "Level di atas 70%: penyerap mekanik mulai diturunkan." : "Masih di rentang kerja ideal 20–70%.";
+    return {
+      g, x: e > 0.05 ? "naik" : e < -0.05 ? "turun" : "", b: Math.abs(e) < 0.05 ? [0] : lv < 0.2 || lv > 0.7 ? [1, 4] : [1],
+      tx: { lv: Math.round(lv * 100) + "%", kin: e > 0.05 ? "dibuka" : e < -0.05 ? "ditutup" : "seimbang", daya: koma(100 + e) + "%" },
+      j: e > 0.05 ? "Air ditambah untuk menurunkan daya" : e < -0.05 ? "Air dikurangi untuk menaikkan daya" : "Setimbang", t: luar,
+      s: [["Katup masuk", e > 0.05 ? "lebih terbuka" : e < -0.05 ? "lebih tertutup" : "bias"], ["Level yang dituju", Math.round(lv * 100) + "%"], ["Model", "ilustrasi"]],
+    };
+  },
+};

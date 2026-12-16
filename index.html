@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pohon Reaktor Fisi: klasifikasi dan perbandingan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ===== HALAMAN AWAL: pohon klasifikasi dan perbandingan ===== -->
+<main id="beranda">
+ <header class="band">
+  <div>
+   <h1>Pohon reaktor fisi</h1>
+   <p>Semua reaktor membuang panas teras ke suatu pendingin, jadi pendingin menjadi cabang pertama. Moderator dan susunan teras membaginya lagi sampai ke tipe. Klik satu tipe untuk ringkasannya, atau centang untuk membandingkannya.</p>
+  </div>
+ </header>
+ <section class="peta" aria-label="Pohon klasifikasi">
+  <div class="alat">
+   <div class="seg3" id="tingkat" role="group" aria-label="Tingkat yang tampil"><button data-t="pendingin">Ciutkan semua</button><button data-t="tipe">Sampai tipe</button><button data-t="varian">Sampai varian</button></div>
+   <p class="hint"><b>Huruf tebal</b>: pelajari dulu. <i class="ada"></i> Punya dashboard.</p>
+   <button id="keBanding"></button>
+  </div>
+  <div id="pohon"></div>
+  <aside id="panel" aria-live="polite"></aside>
+ </section>
+ <section class="band" id="banding">
+  <div class="box">
+   <h2>Bandingkan tipe</h2>
+   <div class="alat pilih">
+    <select id="tambahTipe" aria-label="Tambah tipe ke tabel"></select>
+    <div id="setBanding" role="group" aria-label="Pilihan cepat"></div>
+   </div>
+   <p id="bandingKosong" class="sepi">Tabel masih kosong. Centang tipe di pohon, atau pilih dari daftar di atas.</p>
+   <div id="bandingIsi">
+    <div class="tabel-wrap"><table class="banding" id="tabelKasar"></table></div>
+    <details>
+     <summary>Angka rinci: daya, suhu, densitas, efisiensi</summary>
+     <p class="hint besar">Angka memakai satu PLTN rujukan untuk tiap tipe, bukan rata-rata seluruh armada.</p>
+     <p class="hint besar" id="rinciTanpa"></p>
+     <div class="tabel-wrap"><table class="banding" id="tabelRinci"></table></div>
+    </details>
+   </div>
+  </div>
+ </section>
+ <footer id="kakiBeranda"></footer>
+</main>
+
+<!-- ===== HALAMAN KOSONG: tipe yang dashboardnya belum dibuat ===== -->
+<main id="kosong" hidden>
+ <nav class="navbar band"><button class="kembali">← Semua reaktor</button></nav>
+ <header class="band">
+  <p class="letak" id="kosongLetak"></p>
+  <h1 id="kosongJudul"></h1>
+  <p id="kosongPanjang"></p>
+  <p class="sepi">Dashboard tipe ini belum dibuat. Ringkasannya ada di pohon reaktor.</p>
+ </header>
+</main>
+
+<!-- ===== DASHBOARD: satu kerangka, isinya diganti sesuai reaktor ===== -->
+<main id="dashboard" hidden>
+ <nav class="navbar band" aria-label="Navigasi reaktor">
+  <button class="kembali">← Semua reaktor</button>
+  <div class="tabs" id="tabs"></div>
+  <div class="row"><button id="tour">▶ Tur otomatis</button><button id="fs">Layar penuh</button></div>
+ </nav>
+ <header class="band kepala">
+  <div><h1 id="judul"></h1><p id="lead"></p></div>
+ </header>
+ <div class="stats" id="stats"></div>
+
+ <section class="main">
+  <div class="fig">
+   <svg id="d" viewBox="0 0 1400 900" role="group"></svg>
+   <div class="stat" id="stat" aria-live="polite"></div>
+  </div>
+  <aside>
+   <div class="box"><h3>Skenario</h3><div class="seg" id="modes"></div></div>
+   <div class="box" id="player">
+    <h3 id="pTitle">Langkah skenario</h3>
+    <div class="pbar"><i id="pBar"></i></div>
+    <ol id="pSteps"></ol>
+    <div class="row"><button id="pRe">⏮ Ulang</button><button id="pPlay">⏸ Jeda</button><button id="pNx">Lanjut ⏭</button></div>
+   </div>
+   <div class="box"><h3>Sorot loop (klik lagi untuk semua)</h3><div class="chips" id="chips"></div></div>
+   <div class="box" id="info" aria-live="polite"></div>
+  </aside>
+ </section>
+
+ <section id="rinci" aria-label="Cara kerja sistem"></section>
+
+ <div id="fitur"></div>
+
+ <section class="lower">
+  <div class="box">
+   <h2>Cara membaca warna</h2>
+   <p class="hint besar">Warna pipa menunjukkan suhu dan fase fluida, bukan bahan pipanya.</p>
+   <div class="leg" id="leg"></div>
+  </div>
+ </section>
+ <footer id="kaki"></footer>
+</main>
+
+<!-- Gradien dan pola yang dipakai bersama oleh semua skema -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <linearGradient id="gCore" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#7f1d1d"/><stop offset=".5" stop-color="#c2410c"/><stop offset="1" stop-color="#b91c1c"/></linearGradient>
+  <linearGradient id="gHP" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fb923c" stop-opacity=".6"/><stop offset="1" stop-color="#fed7aa" stop-opacity=".3"/></linearGradient>
+  <linearGradient id="gLP" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cbd5e1" stop-opacity=".25"/><stop offset=".5" stop-color="#fb923c" stop-opacity=".5"/><stop offset="1" stop-color="#cbd5e1" stop-opacity=".25"/></linearGradient>
+  <linearGradient id="gUtube" gradientUnits="userSpaceOnUse" x1="512" y1="0" x2="568" y2="0"><stop offset="0" stop-color="#ef4444"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
+  <linearGradient id="gUtubeL" gradientUnits="userSpaceOnUse" x1="112" y1="0" x2="148" y2="0"><stop offset="0" stop-color="#ef4444"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
+  <linearGradient id="gUtubeR" gradientUnits="userSpaceOnUse" x1="612" y1="0" x2="648" y2="0"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#ef4444"/></linearGradient>
+  <linearGradient id="gBoil" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2563eb"/><stop offset=".35" stop-color="#93c5fd"/><stop offset="1" stop-color="#fed7aa"/></linearGradient>
+  <linearGradient id="gKanalLR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#ef4444"/></linearGradient>
+  <linearGradient id="gKanalRL" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#ef4444"/></linearGradient>
+  <pattern id="coilp" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#78350f"/><path d="M0 3H6" stroke="#d97706" stroke-width="2"/></pattern>
+  <pattern id="batang" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M5 0V10" stroke="#000" stroke-opacity=".35" stroke-width="3"/><path d="M1 0V10" stroke="#fff" stroke-opacity=".2"/></pattern>
+  <pattern id="beton" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#2b3642"/><path d="M0 8L8 0" stroke="#3d4b5a"/></pattern>
+  <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+ </defs>
+</svg>
+
+<!-- data/ berisi angka dan teks, js/ berisi logika. Urutan ini penting. -->
+<script src="data/umum.js"></script>
+<script src="data/pohon.js"></script>
+<script src="data/pwr.js"></script>
+<script src="data/bwr.js"></script>
+<script src="data/candu.js"></script>
+<script src="data/htr.js"></script>
+<script src="data/fbr.js"></script>
+<script src="data/msr.js"></script>
+<script src="data/scwr.js"></script>
+<script src="data/lfr.js"></script>
+<script src="data/fhr.js"></script>
+<script src="data/gfr.js"></script>
+<script src="js/skema/bersama.js"></script>
+<script src="js/skema/pwr.js"></script>
+<script src="js/skema/bwr.js"></script>
+<script src="js/skema/candu.js"></script>
+<script src="js/skema/htr.js"></script>
+<script src="js/skema/fbr.js"></script>
+<script src="js/skema/msr.js"></script>
+<script src="js/skema/scwr.js"></script>
+<script src="js/skema/lfr.js"></script>
+<script src="js/skema/fhr.js"></script>
+<script src="js/skema/gfr.js"></script>
+<script src="js/fitur/lapisan.js"></script>
+<script src="js/fitur/pwr.js"></script>
+<script src="js/fitur/bwr.js"></script>
+<script src="js/fitur/candu.js"></script>
+<script src="js/fitur/htr.js"></script>
+<script src="js/fitur/fbr.js"></script>
+<script src="js/fitur/msr.js"></script>
+<script src="js/fitur/scwr.js"></script>
+<script src="js/fitur/lfr.js"></script>
+<script src="js/fitur/fhr.js"></script>
+<script src="js/fitur/gfr.js"></script>
+<script src="js/rinci/kerangka.js"></script>
+<script src="data/rinci/pwr.js"></script>
+<script src="js/rinci/pwr.js"></script>
+<script src="data/rinci/bwr.js"></script>
+<script src="js/rinci/bwr.js"></script>
+<script src="data/rinci/candu.js"></script>
+<script src="js/rinci/candu.js"></script>
+<script src="data/rinci/htr.js"></script>
+<script src="js/rinci/htr.js"></script>
+<script src="data/rinci/fbr.js"></script>
+<script src="js/rinci/fbr.js"></script>
+<script src="data/rinci/msr.js"></script>
+<script src="js/rinci/msr.js"></script>
+<script src="data/rinci/scwr.js"></script>
+<script src="js/rinci/scwr.js"></script>
+<script src="data/rinci/lfr.js"></script>
+<script src="js/rinci/lfr.js"></script>
+<script src="data/rinci/fhr.js"></script>
+<script src="js/rinci/fhr.js"></script>
+<script src="data/rinci/gfr.js"></script>
+<script src="js/rinci/gfr.js"></script>
+<script src="js/beranda.js"></script>
+<script src="js/diagram.js"></script>
+<script src="js/skenario.js"></script>
+<script src="js/tur.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
